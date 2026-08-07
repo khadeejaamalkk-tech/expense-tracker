@@ -1,0 +1,140 @@
+<div class="min-h-screen bg-gray-100-p-8">
+    <div class="min-h-screen bg-gray-100">
+        <div class="mb-8">
+    <h1 class="text-4xl font-bold text-gray-800">
+        Expense Tracker
+    </h1>
+
+    <p class="text-gray-500 mt-2">
+        Manage your daily expenses easily.
+    </p>
+</div>
+    <div class="bg white rounded-xl shadow-lg- p-6 mb-8">
+<h2 class="text-3xl font-bold text-blue-600 mb-6">Add Expense</h2>
+<form>
+    <label>Title</label>
+    <input type="text"
+    class="w-full border border-gray-300 bg-gray-200 rounded-lg p-2 mt-1"
+    placeholder="Enter the title"
+    name="title"
+    [(ngModel)]="newExpense.title"><br><br>
+    <label>Amount</label>
+    <input type="number"
+    class="w-full border border-gray-300 bg-gray-200 rounded-lg p-2 mt-1"
+    placeholder="Enter the amount"
+    name="amount"
+    [(ngModel)]="newExpense.amount"><br><br>
+    <label>Category</label>
+    <select name="category"
+    [(ngModel)]="newExpense.category"
+    class="w-full border border-gray-300 bg-gray-200 rounded-lg p-2 mt-1" >
+        <option value="Shopping">Shopping</option>
+        <option value="Food">Food</option>
+    </select><br><br>
+    <label>Date</label>
+    <input type="date"
+    class="w-full border border-gray-300 bg-gray-200 rounded-lg p-2 mt-1"
+    name="date"
+    [(ngModel)]="newExpense.date"><br><br>
+    <label>Payment Mode</label>
+    <select name="PaymentMode"
+    [(ngModel)]="newExpense.paymentMode"
+    class="w-full border border-gray-300 bg-gray-200 rounded-lg p-2 mt-1">
+        <option value="Cash">Cash</option>
+        <option value="Card">Card</option>
+        <option value="G-Pay">G-pay</option>
+    </select><br><br>
+    <label>Description</label>
+    <input type="text"
+    class="w-full border border-gray-300 bg-gray-200 rounded-lg p-2 mt-1"
+    placeholder="Enter the description"
+    name="description"
+    [(ngModel)]="newExpense.description">
+    <div class="mt-6 flex gap-3">
+    <button
+    type="button"
+    class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded"
+    (click)="isEditing ? updateExpense() : addExpense()">{{isEditing ? "Update" : "Add"}}</button>
+    <button type="button"
+    *ngIf="isEditing"
+    (click)="cancelEdit()"
+    class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded">Cancel</button>
+    </div>
+
+</form>
+</div>
+<div class="bg-white rounded-xl shadow overflow-hidden">
+<table class="w-full">
+    <thead class="bg-blue-600 text-white">
+        <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Amount</th>
+            <th>Category</th>
+            <th>Date</th>
+            <th>Payment Mode</th>
+            <th>Description</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr *ngFor="let expense of getFilteredExpense()"
+        class="border-b hover:bg-gray-100 transition">
+            <td class="p-4">{{expense.id}}</td>
+            <td class="p-4">{{expense.title}}</td>
+            <td class="p-4">${{expense.amount}}</td>
+            <td class="p-4">{{expense.category}}</td>
+            <td class="p-4">{{expense.date}}</td>
+            <td class="p-4">{{expense.paymentMode}}</td>
+            <td class="p-4">{{expense.description}}</td>
+            <td class="p-4">
+                <button type="button"
+                class="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded"
+                (click)="editExpense(expense)">Edit</button>
+                <button type="button"
+                class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded ml-2"
+                (click)="deleteExpense(expense.id)">Delete</button>
+            </td>
+           
+        </tr>
+    </tbody>
+</table>
+</div>
+<div class="flex flex-col md:flex-row gap-4 mt-6 mb-6">
+<input
+    type="text"
+    placeholder="Search expenses..."
+    [(ngModel)]="searchText"
+    class="flex-1 border rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+    <select [(ngModel)]="selectedCategory"
+     class="border  rounded-lg  px-4 py-2 ">
+        <option value="All">All</option>
+        <option value="Food">Food</option>
+        <option value="Shopping">Shopping</option>
+    </select>
+    </div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-5 mb-8">
+    <div class="bg-white shadow rounded-xl p-5">
+        <h3 class="text-gray-500">Total Expense</h3>
+        <h2 class="text-3xl font-bold text-green-600 mt-2">${{getTotalExpense()}}</h2>
+    </div>
+    <div class="bg-white shadow rounded-xl p-5">
+        <h3 class="text-gray-500">Today's Expense</h3>
+        <h2 class="text-3xl font-bold text-blue-600 mt-2">${{getTodayExpense()}}</h2>
+    </div>
+     <div class="bg-white shadow rounded-xl p-5">
+        <h3 class="text-gray-500">Highest Expense</h3>
+        <h2 class="text-3xl font-bold text-red-600 mt-2">${{getHighestExpense()}}</h2>
+    </div>
+    <div class="bg-white shadow rounded-xl p-5">
+        <h3 class="text-gray-500">Food Expense</h3>
+        <h2 class="text-3xl font-bold text-orange-600 mt-2">${{getCategoryExpense('Food')}}</h2>
+    </div>
+    <div class="bg-white shadow rounded-xl p-5">
+    <h3 class="text-gray-500">Shopping Expense</h3>
+    <h2 class="text-3xl font-bold text-purple-600 mt-2">₹{{ getCategoryExpense('Shopping') }}</h2>
+</div>
+
+</div>
+</div>
+</div>
